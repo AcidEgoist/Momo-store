@@ -8,8 +8,8 @@ import (
 	"github.com/rs/cors"
 	"go.uber.org/zap"
 
-	"gitlab.praktikum-services.ru/Stasyan/momo-store/cmd/api/app"
-	"gitlab.praktikum-services.ru/Stasyan/momo-store/internal/logger"
+	"gitlab.praktikum-services.ru/std-ext-016-89/diploma-source/cmd/api/app"
+	"gitlab.praktikum-services.ru/std-ext-016-89/diploma-source/internal/logger"
 )
 
 func newRouter(app *app.Instance) (http.Handler, error) {

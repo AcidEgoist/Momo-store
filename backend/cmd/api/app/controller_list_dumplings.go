@@ -7,8 +7,8 @@ import (
 
 	"go.uber.org/zap"
 
-	"gitlab.praktikum-services.ru/Stasyan/momo-store/internal/logger"
-	"gitlab.praktikum-services.ru/Stasyan/momo-store/internal/store/dumplings"
+	"gitlab.praktikum-services.ru/std-ext-016-89/diploma-source/internal/logger"
+	"gitlab.praktikum-services.ru/std-ext-016-89/diploma-source/internal/store/dumplings"
 )
 
 func (i *Instance) ListDumplingsController(w http.ResponseWriter, r *http.Request) {

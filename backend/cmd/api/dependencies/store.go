@@ -1,8 +1,8 @@
 package dependencies
 
 import (
-	"gitlab.praktikum-services.ru/Stasyan/momo-store/internal/store/dumplings"
-	"gitlab.praktikum-services.ru/Stasyan/momo-store/internal/store/dumplings/fake"
+	"gitlab.praktikum-services.ru/std-ext-016-89/diploma-source/internal/store/dumplings"
+	"gitlab.praktikum-services.ru/std-ext-016-89/diploma-source/internal/store/dumplings/fake"
 )
 
 // NewFakeDumplingsStore returns new fake store for app
