@@ -1,0 +1,30 @@
+stages:
+  - test
+  - build
+
+variables:
+  - VERSION=1.0.$CI_PIPELINE_ID
+
+sonar-test-frontend:
+  stage: test
+  image: sonarsource/sonar-scanner-cli
+  script:
+    - sonar-scanner
+      -Dsonar.projectKey=$SONARQUBE_FRONTEND_PROJECT_KEY
+      -Dsonar.host.url=$SONARQUBE_URL
+      -Dsonar.sources=frontend/
+      -Dsonar.login=$SONARQUBE_LOGIN
+
+build-frontend:
+  stage: build
+  needs: 
+    - sonar-test-frontend
+  image: docker:24.0.5-cli
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - cd frontend/
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USERNAME --password-stdin
+    - docker build -t $CI_REGISTRY/std-ext-016-89/diploma-source/momo-frontend:$VERSION .
+    - docker push $CI_REGISTRY/std-ext-016-89/diploma-source/momo-frontend:$VERSION

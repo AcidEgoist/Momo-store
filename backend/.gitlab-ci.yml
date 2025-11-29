@@ -1,0 +1,39 @@
+stages:
+  - test
+  - build 
+
+variables:
+  VERSION: 1.0.$CI_PIPELINE_ID
+
+sonar-test-backend:
+  stage: test
+  image: sonarsource/sonar-scanner-cli
+  script:
+    - sonar-scanner
+      -Dsonar.projectKey=$SONARQUBE_BACKEND_PROJECT_KEY
+      -Dsonar.host.url=$SONARQUBE_URL
+      -Dsonar.sources=backend/
+      -Dsonar.login=$SONARQUBE_LOGIN
+
+unit-test-backend:
+  stage: test
+  image: golang:1.25-alpine
+  before_script:
+    - cd backend/
+  script:
+    - go test -v ./...
+
+build-backend:
+  stage: build
+  needs: 
+    - unit-test-backend 
+    - sonar-test-backend 
+  image: docker:24.0.5-cli
+  services:
+    - docker:24.0.5-dind
+  before_script:
+    - cd backend/
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USERNAME --password-stdin
+    - docker build -t $CI_REGISTRY/std-ext-016-89/diploma-source/momo-backend:$VERSION .
+    - docker push $CI_REGISTRY/std-ext-016-89/diploma-source/momo-backend:$VERSION

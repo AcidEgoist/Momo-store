@@ -4,6 +4,9 @@
 
 ## Frontend
 
+Requires: 
+ - node.js v16
+
 ```bash
 npm install
 NODE_ENV=production VUE_APP_API_URL=http://localhost:8081 npm run serve

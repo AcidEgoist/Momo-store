@@ -1,0 +1,29 @@
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
+stages:
+  - test
+  - modules
+
+backend:
+  stage: modules
+  trigger:
+    include:
+      - /backend/.gitlab-ci.yml
+    strategy: depend
+  rules:
+    - changes:
+        - backend/*/**
+    - when: never
+
+frontend:
+  stage: modules
+  trigger:
+    include:
+      - /frontend/.gitlab-ci.yml
+    strategy: depend
+  rules:
+    - changes:
+        - frontend/*/**
+    - when: never
+
