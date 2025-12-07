@@ -7,5 +7,5 @@ docker network create -d bridge momo_network || true
 docker rm -f momo-frontend || true
 docker run -d --name momo-frontend \
   --network=momo_network \
-  -p 80:80
+  -p 80:80 \
   "${CI_REGISTRY_IMAGE}/momo-frontend:latest"

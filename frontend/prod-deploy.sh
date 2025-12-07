@@ -7,6 +7,6 @@ docker network create -d bridge momo_network || true
 docker rm -f momo-frontend || true
 docker run -d --name momo-frontend \
   --network=momo_network \
-  -p 80:80
-  -e NODE_ENV=production
+  -p 80:80 \
+  -e NODE_ENV=production \
   "${CI_REGISTRY_IMAGE}/momo-frontend:stable"
