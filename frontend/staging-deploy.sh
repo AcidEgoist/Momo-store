@@ -8,4 +8,5 @@ docker rm -f momo-frontend || true
 docker run -d --name momo-frontend \
   --network=momo_network \
   -p 80:80 \
+  -v ~/default.conf:/etc/nginx/conf.d/default.conf \
   "${CI_REGISTRY_IMAGE}/momo-frontend:latest"
