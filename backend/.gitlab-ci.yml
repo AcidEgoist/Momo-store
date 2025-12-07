@@ -6,6 +6,7 @@ stages:
   - test
   - build 
   - release
+  - notify
   - deploy
 
 variables:
@@ -45,7 +46,7 @@ build-backend:
       --cache=true
 
 
-release-backend-staging:
+release-backend-latest:
   stage: release
   rules:
     - if: $CI_COMMIT_BRANCH == "release"
@@ -59,10 +60,8 @@ release-backend-staging:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/momo-backend:$VERSION latest
-    - |
-      curl -X POST -H "Content-Type: application/json" --data "{\"chat_id\":\"${TG_CHAT_ID}\", \"text\":\"Новый стабильный релиз бэкэнда! Номер версии: ${VERSION}\"}" https://api.telegram.org/bot${TG_BOT_ID}/sendMessage
 
-release-backend-prod:
+release-backend-stable:
   stage: release
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
@@ -76,13 +75,33 @@ release-backend-prod:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/momo-backend:$VERSION stable
+
+notify-backend-stable-release:
+  stage: notify
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      allow_failure: false
+  needs:
+    - release-backend-stable
+  script:
     - |
       curl -X POST -H "Content-Type: application/json" --data "{\"chat_id\":\"${TG_CHAT_ID}\", \"text\":\"Новый стабильный релиз бэкэнда! Номер версии: ${VERSION}\"}" https://api.telegram.org/bot${TG_BOT_ID}/sendMessage
+
+notify-backend-latest-release:
+  stage: notify
+  rules:
+    - if: $CI_COMMIT_BRANCH == "release"
+      allow_failure: false
+  needs:
+    - release-backend-latest
+  script:
+    - |
+      curl -X POST -H "Content-Type: application/json" --data "{\"chat_id\":\"${TG_CHAT_ID}\", \"text\":\"Новый релиз бэкэнда! Номер версии: ${VERSION}\"}" https://api.telegram.org/bot${TG_BOT_ID}/sendMessage
 
 deploy-backend-prod:
   stage: deploy
   needs:
-    - release-backend-prod
+    - release-backend-stable
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
       when: manual
@@ -104,13 +123,13 @@ deploy-backend-prod:
     - envsubst < ./backend/prod-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
 
-deploy-backend-stage:
+deploy-backend-staging:
   stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == "release"
     - when: never
   needs:
-    - release-backend-staging
+    - release-backend-latest
   image: alpine:3.18
   environment:
     name: staging 
