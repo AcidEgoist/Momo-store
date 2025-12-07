@@ -120,7 +120,7 @@ deploy-backend-prod:
     - cat $SSH_KNOWN_HOSTS >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst < ./backend/prod-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
+    - envsubst < $CI_PROJECT_DIR/backend/prod-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
 
 deploy-backend-staging:
@@ -143,5 +143,5 @@ deploy-backend-staging:
     - cat $SSH_KNOWN_HOSTS >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst < ./backend/staging-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
+    - envsubst <  $CI_PROJECT_DIR/backend/staging-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
