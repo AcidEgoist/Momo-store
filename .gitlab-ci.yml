@@ -13,8 +13,9 @@ backend:
     strategy: depend
   rules:
     - changes:
-        - backend/*/**
-    - when: never
+        - backend/**/*
+    - if: $CI_COMMIT_BRANCH == "release"
+    - if: $CI_COMMIT_BRANCH == "main"
 
 frontend:
   stage: modules
@@ -24,6 +25,7 @@ frontend:
     strategy: depend
   rules:
     - changes:
-        - frontend/*/**
-    - when: never
+        - frontend/**/*
+    - if: $CI_COMMIT_BRANCH == "release"
+    - if: $CI_COMMIT_BRANCH == "main"
 
