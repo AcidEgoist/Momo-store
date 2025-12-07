@@ -9,4 +9,5 @@ docker run -d --name momo-frontend \
   --network=momo_network \
   -p 80:80 \
   -e NODE_ENV=production \
+  -v ~/default.conf:/etc/nginx/conf.d/default.conf \
   "${CI_REGISTRY_IMAGE}/momo-frontend:stable"
