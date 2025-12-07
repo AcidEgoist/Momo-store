@@ -6,6 +6,7 @@ stages:
   - test
   - build
   - release
+  - notify
   - deploy
 
 variables:
@@ -35,7 +36,7 @@ build-frontend:
       --destination "${CI_REGISTRY_IMAGE}/momo-frontend:$VERSION"
       --cache=true
 
-release-frontend-staging:
+release-frontend-latest:
   stage: release
   rules:
     - if: $CI_COMMIT_BRANCH == "release"
@@ -50,10 +51,8 @@ release-frontend-staging:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/momo-frontend:$VERSION latest
-    - |
-      curl -X POST -H "Content-Type: application/json" --data "{\"chat_id\":\"${TG_CHAT_ID}\", \"text\":\"Новый стабильный релиз фронтэнда! Номер версии: ${VERSION}\"}" https://api.telegram.org/bot${TG_BOT_ID}/sendMessage
 
-release-frontend-prod:
+release-frontend-stable:
   stage: release
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
@@ -68,13 +67,33 @@ release-frontend-prod:
     - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - crane tag $CI_REGISTRY_IMAGE/momo-frontend:$VERSION stable
+
+notify-frontend-stable-release:
+  stage: notify
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      allow_failure: false
+  needs:
+    - release-frontend-stable
+  script:
     - |
       curl -X POST -H "Content-Type: application/json" --data "{\"chat_id\":\"${TG_CHAT_ID}\", \"text\":\"Новый стабильный релиз фронтэнда! Номер версии: ${VERSION}\"}" https://api.telegram.org/bot${TG_BOT_ID}/sendMessage
+
+notify-frontend-latest-release:
+  stage: notify
+  rules:
+    - if: $CI_COMMIT_BRANCH == "release"
+      allow_failure: false
+  needs:
+    - release-frontend-latest
+  script:
+    - |
+      curl -X POST -H "Content-Type: application/json" --data "{\"chat_id\":\"${TG_CHAT_ID}\", \"text\":\"Новый релиз фронтэнда! Номер версии: ${VERSION}\"}" https://api.telegram.org/bot${TG_BOT_ID}/sendMessage
 
 deploy-frontend-prod:
   stage: deploy
   needs:
-    - release-frontend-prod
+    - release-frontend-stable
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
       when: manual
@@ -95,13 +114,13 @@ deploy-frontend-prod:
   script:
     - envsubst < ./frontend/prod-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
-deploy-frontend-stage:
+deploy-frontend-staging:
   stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == "release"
     - when: never
   needs:
-    - release-frontend-staging
+    - release-frontend-latest
   image: alpine:3.18
   environment:
     name: staging 
