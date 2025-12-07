@@ -112,7 +112,7 @@ deploy-frontend-prod:
     - cat $SSH_KNOWN_HOSTS >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst <  $CI_PROJECT_DIR/frontend/prod-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
+    - envsubst <  $CI_PROJECT_DIR/frontend/prod-deploy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
 deploy-frontend-staging:
   stage: deploy
@@ -134,5 +134,5 @@ deploy-frontend-staging:
     - cat $SSH_KNOWN_HOSTS >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - envsubst <  $CI_PROJECT_DIR/frontend/staging-deloy.sh | ssh ${DEV_USER}@${DEV_HOST}
+    - envsubst <  $CI_PROJECT_DIR/frontend/staging-deploy.sh | ssh ${DEV_USER}@${DEV_HOST}
 
