@@ -2,7 +2,7 @@ FROM node:16.20.0-alpine3.18 AS builder
 WORKDIR /usr/app
 COPY . .
 COPY *.json .
-RUN npm install && NODE_ENV=production npm run build
+RUN npm install && npm run build
 
 FROM nginx:stable-alpine3.17-slim
 WORKDIR /app/frontend
