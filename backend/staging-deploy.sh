@@ -7,4 +7,4 @@ docker network create -d bridge momo_network || true
 docker rm -f momo-backend || true
 docker run -d --name momo-backend \
   --network=momo_network \
-  "${CI_REGISTRY_IMAGE}/momo-backend:latest"
+  "${CI_REGISTRY_IMAGE}/momo-backend:$VERSION"
